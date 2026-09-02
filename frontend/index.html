@@ -200,6 +200,14 @@ footer{text-align:center;color:var(--muted);font-size:12px}
 .chart-hint{font-size:12.5px;color:var(--muted)}
 .sel{padding:8px 14px;border:1px solid var(--line);background:var(--card);border-radius:10px;color:var(--ink);font-size:13px;font-weight:600;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.03)}
 .placeholder{opacity:.25}
+/* 动物岛圆润 Nunito 字体（动物森友会游戏风） */
+@font-face{font-family:'AnimalNunito';src:url('/assets/animal/nunito-700.woff2') format('woff2');font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:'AnimalNunito';src:url('/assets/animal/nunito-900.woff2') format('woff2');font-weight:900;font-style:normal;font-display:swap}
+[data-theme="animal"]{--ac-font:'AnimalNunito','Noto Sans SC','Microsoft YaHei',sans-serif}
+[data-theme="animal"] body,[data-theme="animal"] header,[data-theme="animal"] .card,[data-theme="animal"] .chart,
+[data-theme="animal"] .table-wrap,[data-theme="animal"] .stat .label,[data-theme="animal"] .stat .value,
+[data-theme="animal"] th,[data-theme="animal"] td,[data-theme="animal"] .btn,[data-theme="animal"] h1,
+[data-theme="animal"] .cand-name,[data-theme="animal"] .sel,[data-theme="animal"] footer{font-family:var(--ac-font)}
 </head>
 <body>
 
@@ -222,12 +230,21 @@ body{background:
 [data-theme="emerald"] .glass-orb-3, [data-theme="blue"] .glass-orb-3{background:linear-gradient(135deg,rgba(59,130,246,.12),rgba(99,102,241,.08))}
 [data-theme="emerald"] .logo-dot, [data-theme="blue"] .logo-dot{background:linear-gradient(135deg,#3b82f6,#6366f1);box-shadow:0 0 18px rgba(59,130,246,.35),0 0 28px rgba(99,102,241,.25)}
 [data-theme="emerald"] .btn-primary, [data-theme="blue"] .btn-primary{background:linear-gradient(135deg,#3b82f6,#2563eb);box-shadow:0 1px 2px rgba(0,0,0,.1),0 6px 16px rgba(59,130,246,.3)}
-/* animal-island：翡翠青暖光晕 + 硬阴影按钮 */
-[data-theme="animal"] body, body[data-theme="animal"]{background:
-  radial-gradient(1000px 520px at 12% -10%,rgba(25,200,185,.14),transparent 60%),
-  radial-gradient(1000px 520px at 88% -8%,rgba(255,119,0,.10),transparent 60%),
-  radial-gradient(800px 480px at 50% 110%,rgba(200,184,138,.12),transparent 60%),
-  var(--bg)!important;background-repeat:no-repeat;background-attachment:fixed}
+/* animal-island：落日天空 + 草地（动物森友会黄昏村落） */
+[data-theme="animal"] body, body[data-theme="animal"]{
+  background:
+    /* 落日天空：橙黄 → 粉紫渐变 */
+    linear-gradient(180deg, #fdd7b0 0%, #ffd9a8 16%, #ffcaa0 34%, #f8b0a0 52%, #d9a7c0 72%, #9cc5c0 88%, #7db8a8 100%) !important;
+  background-repeat:no-repeat;background-attachment:fixed;min-height:100vh;
+}
+/* 草地主体（页面内容区上方的草地条 + 滚动时保持） */
+[data-theme="animal"] body::before{
+  content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:
+    radial-gradient(circle at 20% 92%, rgba(25,200,185,.16), transparent 45%),
+    radial-gradient(circle at 80% 10%, rgba(255,200,120,.18), transparent 40%);
+}
+[data-theme="animal"] .glass-orbs{display:none}
 [data-theme="animal"] .glass-orb-1{background:linear-gradient(135deg,rgba(25,200,185,.20),rgba(25,200,185,.08))}
 [data-theme="animal"] .glass-orb-2{background:linear-gradient(135deg,rgba(255,119,0,.12),rgba(200,184,138,.08))}
 [data-theme="animal"] .glass-orb-3{background:linear-gradient(135deg,rgba(25,200,185,.14),rgba(12,168,155,.06))}
@@ -270,15 +287,125 @@ body{background:
   .stats{grid-template-columns:1fr}
 }
 
+/* ===== 动物岛主题装饰元素（仅 data-theme=animal 生效）===== */
+/* 漂浮叶子 */
+[data-theme="animal"] .animal-leaves{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+[data-theme="animal"] .al-leaf{position:absolute;width:22px;height:22px;background:url("/assets/animal/icon-leaf.png") center/contain no-repeat;opacity:.5;animation:animal-leaf-float linear infinite}
+[data-theme="animal"] .al-leaf:nth-child(1){left:4%;top:12%;animation-duration:22s;animation-delay:-2s}
+[data-theme="animal"] .al-leaf:nth-child(2){left:12%;top:55%;animation-duration:26s;animation-delay:-9s;transform:scale(.7)}
+[data-theme="animal"] .al-leaf:nth-child(3){left:22%;top:82%;animation-duration:29s;animation-delay:-16s;transform:scale(1.1)}
+[data-theme="animal"] .al-leaf:nth-child(4){left:42%;top:20%;animation-duration:24s;animation-delay:-5s;transform:scale(.6)}
+[data-theme="animal"] .al-leaf:nth-child(5){left:58%;top:70%;animation-duration:28s;animation-delay:-12s;transform:scale(.8)}
+[data-theme="animal"] .al-leaf:nth-child(6){left:72%;top:15%;animation-duration:21s;animation-delay:-7s;transform:scale(.9)}
+[data-theme="animal"] .al-leaf:nth-child(7){left:82%;top:50%;animation-duration:25s;animation-delay:-3s;transform:scale(.65)}
+[data-theme="animal"] .al-leaf:nth-child(8){left:90%;top:80%;animation-duration:30s;animation-delay:-19s;transform:scale(1.05)}
+@keyframes animal-leaf-float{
+  0%{transform:translate(0,0) rotate(0deg)}
+  50%{transform:translate(20px,-28px) rotate(18deg)}
+  100%{transform:translate(0,0) rotate(0deg)}
+}
+/* 点点点阵背景（动物森友会地面感） */
+[data-theme="animal"] body{background-image:
+  radial-gradient(rgba(200,184,138,.22) 1.3px,transparent 1.3px);background-size:26px 26px}
+/* 叶子三叶 Logo 替换圆点 */
+[data-theme="animal"] .logo-dot{background:url("/assets/animal/icon-leaf.png") center/contain no-repeat;border-radius:0;box-shadow:none;width:28px;height:28px}
+/* header 标题后叶子emoji */
+[data-theme="animal"] .logo-leaf{display:inline-block;width:16px;height:16px;background:url("/assets/animal/icon-leaf.png") center/contain no-repeat;vertical-align:-2px;margin-left:2px;opacity:.85}
+/* 卡片叶子 corner 角饰 */
+[data-theme="animal"] .animal-corner{position:absolute;top:-1px;right:-1px;width:34px;height:34px;background:url("/assets/animal/icon-leaf.png") top right/62% no-repeat;opacity:.5;pointer-events:none}
+[data-theme="animal"] .card,.animal-corner-host{position:relative}
+/* 波浪分隔线 */
+[data-theme="animal"] .animal-wave{height:9px;margin:6px 0 14px;background:url("/assets/animal/wave-yellow.svg") repeat-x center/auto 100%;opacity:.85}
+[data-theme="animal"] .animal-divider{height:7px;margin:4px 0 16px;background:url("/assets/animal/divider-brown.svg") repeat-x center/auto 100%;opacity:.8}
+/* 动物萌系 KPI 徽章 */
+[data-theme="animal"] .stat{position:relative}
+[data-theme="animal"] .stat .stat-em{margin-right:6px;font-size:17px;vertical-align:-2px}
+/* Footer 树 + 海 */
+[data-theme="animal"] footer{position:relative;padding-bottom:30px}
+[data-theme="animal"] .animal-footer-art{pointer-events:none;margin:8px auto -34px;max-width:200px;opacity:.9}
+[data-theme="animal"] .animal-footer-art img.tree{width:100%}
+/* 表格/图表圆润 */
+[data-theme="animal"] .cand-name{font-weight:700}
+[data-theme="animal"] .card, [data-theme="animal"] .chart, [data-theme="animal"] .table-wrap{border-radius:14px}
+/* 动物元素默认隐藏，仅 animal 主题显示 */
+.animal-leaves,.logo-leaf,.animal-wave,.animal-footer-art,.animal-corner,.stat-em{display:none}
+[data-theme="animal"] .animal-leaves{display:block}
+[data-theme="animal"] .logo-leaf,[data-theme="animal"] .stat-em{display:inline-block}
+[data-theme="animal"] .animal-wave{display:block}
+[data-theme="animal"] .animal-footer-art,[data-theme="animal"] .animal-corner{display:block}
+/* ===== 动物岛天空：云朵 ===== */
+.ac-clouds{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.ac-cloud{position:absolute;background:#fff4e8;border-radius:60px;opacity:.75;box-shadow:0 4px 18px rgba(120,100,140,.18);
+  height:26px;width:78px}
+.ac-cloud::before,.ac-cloud::after{content:"";position:absolute;background:#fff4e8;border-radius:50%}
+.ac-cloud::before{width:34px;height:34px;top:-18px;left:12px}
+.ac-cloud::after{width:24px;height:24px;top:-9px;right:14px}
+.ac-cloud-1{top:9%;left:-10%;animation:ac-drift 46s linear infinite;width:96px}
+.ac-cloud-2{top:18%;left:-20%;animation:ac-drift 60s linear infinite 10s;width:140px}
+.ac-cloud-3{top:6%;left:-40%;animation:ac-drift 80s linear infinite 25s;width:70px}
+.ac-cloud-4{top:26%;left:-15%;animation:ac-drift 55s linear infinite 18s;width:120px}
+@keyframes ac-drift{0%{transform:translateX(0)}100%{transform:translateX(150vw)}}
+/* 云默认隐藏 */
+.ac-clouds{display:none}
+[data-theme="animal"] .ac-clouds{display:block}
+/* ===== 动物岛横幅：Nook商店风标题条 ===== */
+.ac-banner{display:none}
+[data-theme="animal"] .ac-banner{display:flex;align-items:center;justify-content:center;gap:14px;
+  margin:26px auto 24px;padding:14px 30px;border-radius:20px;max-width:720px;
+  background:rgba(250,245,228,.78);backdrop-filter:blur(5px);
+  border:3px solid #6fbf6a;box-shadow:6px 6px 0 0 rgba(120,150,90,.6),inset 0 2px 0 rgba(255,255,255,.65);
+  color:#3d7136;font-family:var(--ac-font);position:relative;z-index:3}
+.ac-banner .banner-leaf{width:32px;height:32px;background:url('/assets/animal/icon-leaf.png') center/contain no-repeat;filter:drop-shadow(0 2px 0 rgba(0,0,0,.12))}
+.ac-banner .banner-title{font-size:24px;font-weight:900;letter-spacing:.05em;color:#2d5a26;text-shadow:2px 2px 0 rgba(255,255,255,.5)}
+.ac-banner .banner-sub{font-size:12.5px;font-weight:700;opacity:.9;letter-spacing:.02em;color:#4c7d42}
+/* ===== 动物岛草地边缘 ===== */
+.ac-grass{position:fixed;left:0;right:0;bottom:-2px;height:44px;z-index:1;pointer-events:none;
+  background:url('/assets/animal/wave-yellow.svg') center bottom/100% 100% repeat-x}
+.ac-grass::before{content:"";position:absolute;left:0;right:0;bottom:8px;height:22px;
+  background:linear-gradient(180deg,#59a94e,#3d8b3d);border-radius:50% 50% 0 0 / 100% 100% 0 0}
+.ac-grass{display:none}
+[data-theme="animal"] .ac-grass{display:block}
+/* ===== 动物岛：主体承载面板（奶油半透明，天空上悬浮） ===== */
+[data-theme="animal"] .app{
+  position:relative;z-index:2;
+  background:rgba(250,245,228,.55);
+  backdrop-filter:blur(3px);
+  border-left:3px solid rgba(255,255,255,.4);
+  border-right:3px solid rgba(255,255,255,.4);
+  border-radius:0 0 22px 22px;
+  padding-top:18px;
+}
+[data-theme="animal"] header{background:rgba(250,245,228,.82);border-radius:14px}
+
 </style>
 <div class="glass-orbs" aria-hidden="true">
   <div class="glass-orb glass-orb-1"></div>
   <div class="glass-orb glass-orb-2"></div>
   <div class="glass-orb glass-orb-3"></div>
 </div>
+<div class="animal-leaves" aria-hidden="true" data-animal-leaves>
+  <div class="al-leaf"></div><div class="al-leaf"></div><div class="al-leaf"></div>
+  <div class="al-leaf"></div><div class="al-leaf"></div><div class="al-leaf"></div>
+  <div class="al-leaf"></div><div class="al-leaf"></div>
+</div>
+<div class="ac-clouds" aria-hidden="true" data-ac-clouds>
+  <div class="ac-cloud ac-cloud-1"></div>
+  <div class="ac-cloud ac-cloud-2"></div>
+  <div class="ac-cloud ac-cloud-3"></div>
+  <div class="ac-cloud ac-cloud-4"></div>
+</div>
+<div class="ac-banner" data-ac-banner>
+  <span class="banner-leaf"></span>
+  <div>
+    <div class="banner-title">🥕 森林商店</div>
+    <div class="banner-sub">Bili Vote Tracker · 奥特曼人气投票实时监控</div>
+  </div>
+  <span class="banner-leaf"></span>
+</div>
+<div class="ac-grass" aria-hidden="true" data-ac-grass></div>
 <div class="app">
   <header>
-    <h1><span class="logo-dot"></span><span>Bili Vote Tracker</span></h1>
+    <h1><span class="logo-dot"></span><span>Bili Vote Tracker</span><span class="logo-leaf" data-logo-leaf></span></h1>
     <div style="display:flex;align-items:center;gap:6px">
       <select id="themeSelect" onchange="setTheme(this.value)" title="主题" class="sel">
         <option value="animal">🐻 Animal</option>
@@ -293,11 +420,12 @@ body{background:
   </header>
 
   <div class="stats">
-    <div class="card stat" style="--bar-a:#71717a;--bar-b:transparent"><div class="label">候选人</div><div class="value" id="s_candidates"><span class="skeleton">加载中</span></div></div>
-    <div class="card stat" style="--bar-a:var(--accent);--bar-b:var(--accent2)"><div class="label">总采集数</div><div class="value kpi-blue" id="s_count"><span class="skeleton">--</span></div></div>
-    <div class="card stat" style="--bar-a:var(--warn);--bar-b:transparent"><div class="label">最高票数</div><div class="value kpi-orange" id="s_max"><span class="skeleton">--</span></div></div>
-    <div class="card stat" style="--bar-a:var(--ok);--bar-b:transparent"><div class="label">最近采集</div><div class="value kpi-green" id="s_latest"><span class="skeleton">--</span></div></div>
+    <div class="card stat animal-corner-host" style="--bar-a:#71717a;--bar-b:transparent"><div class="animal-corner"></div><div class="label"><span class="stat-em" data-animal-em>🦝</span>候选人</div><div class="value" id="s_candidates"><span class="skeleton">加载中</span></div></div>
+    <div class="card stat animal-corner-host" style="--bar-a:var(--accent);--bar-b:var(--accent2)"><div class="animal-corner"></div><div class="label"><span class="stat-em" data-animal-em>🐻</span>总采集数</div><div class="value kpi-blue" id="s_count"><span class="skeleton">--</span></div></div>
+    <div class="card stat animal-corner-host" style="--bar-a:var(--warn);--bar-b:transparent"><div class="animal-corner"></div><div class="label"><span class="stat-em" data-animal-em>🏆</span>最高票数</div><div class="value kpi-orange" id="s_max"><span class="skeleton">--</span></div></div>
+    <div class="card stat animal-corner-host" style="--bar-a:var(--ok);--bar-b:transparent"><div class="animal-corner"></div><div class="label"><span class="stat-em" data-animal-em>🐿️</span>最近采集</div><div class="value kpi-green" id="s_latest"><span class="skeleton">--</span></div></div>
   </div>
+  <div class="animal-wave" data-animal-wave></div>
 
   <div class="table-wrap">
     <table>
@@ -321,7 +449,7 @@ body{background:
   <div id="chartArea">
     <div class="chart">
     <div class="chart-header">
-      <h3 class="chart-title">📈 统计图表</h3>
+      <h3 class="chart-title">📈 统计图表<span class="logo-leaf" data-chart-leaf></span></h3>
       <div class="candidate-wrap">
         <label for="chartCandidate">候选人：</label>
         <select id="chartCandidate" onchange="onCandChange()" class="sel">
@@ -352,9 +480,12 @@ body{background:
   </div>
 </div>
 
-  <footer style="width:100%;display:flex;justify-content:space-between;align-items:center;max-width:1600px;margin:0 auto;padding:16px;font-size:12px;color:var(--muted)">
+  <footer style="width:100%;flex-direction:column;display:flex;justify-content:space-between;align-items:center;max-width:1600px;margin:0 auto;padding:16px;font-size:12px;color:var(--muted)">
+    <div class="animal-footer-art" data-animal-footer><img class="tree" src="/assets/animal/footer-tree.webp" alt="Animal Island Tree" /></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;width:100%">
     <span style="display:flex;align-items:center;gap:6px">Powered By <a href="https://github.com/nekomini88" target="_blank" rel="noopener noreferrer" style="color:var(--ink);text-decoration:none;font-weight:600">Nekomini</a></span>
     <span style="display:flex;align-items:center;gap:6px">Theme by <a href="https://github.com/Tokinx/komari-theme-emerald" target="_blank" rel="noopener noreferrer" style="color:var(--ink);text-decoration:none;font-weight:600">Komari Emerald</a></span>
+    </div>
   </footer>
 
 <!-- 访客信息 pill（复用主站 VisitorInfoCard 实现） -->
