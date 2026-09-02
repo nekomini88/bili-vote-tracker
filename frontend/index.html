@@ -42,6 +42,27 @@ tailwind.config = {
 [data-theme="ruby"]{--bg:#fdf9f9;--bg-glow:rgba(225,29,72,.07);--card:#ffffff;--line:#f4dbe3;--ink:#2b1018;--muted:#8a5a66;--accent:#e11d48;--accent2:#f97316;--ok:#16a34a;--warn:#d97706;--danger:#dc2626}
 [data-theme="gold"]{--bg:#fdfcf8;--bg-glow:rgba(217,119,6,.07);--card:#ffffff;--line:#f3e6c8;--ink:#3b2a10;--muted:#7c5a20;--accent:#d97706;--accent2:#f59e0b;--ok:#15803d;--warn:#b45309;--danger:#b91c1c}
 [data-theme="ocean"]{--bg:#f4fbfe;--bg-glow:rgba(2,132,199,.08);--card:#ffffff;--line:#dcebf8;--ink:#052038;--muted:#3b6d88;--accent:#0284c7;--accent2:#22d3ee;--ok:#059669;--warn:#d97706;--danger:#dc2626}
+/* komari-animal-island：温暖动物岛游戏风（翡翠青 + 奶油米 + 可可棕 + 硬阴影）*/
+[data-theme="animal"]{
+  --bg:#f6f1e1;
+  --bg-glow:rgba(25,200,185,.10);
+  --card:#faf5e4;
+  --line:#c8b88a;
+  --ink:#725d42;
+  --muted:#9a855f;
+  --accent:#19c8b9;
+  --accent2:#12a89b;
+  --ok:#5cb85c;
+  --warn:#e0a83b;
+  --danger:#c0392b;
+  --shadow:6px 6px 0 0 #c8b88a;
+  --r:10px;
+  --banner-from:#fbf7ee;
+  --banner-to:#f6f1e1;
+  --animal:#19c8b9;
+  --animal-soft:rgba(25,200,185,.12);
+  --animal-border:#c8b88a;
+}
 /* komari-theme-blue：蓝色主题（默认） */
 [data-theme="emerald"], [data-theme="blue"]{
   --bg:#f8fafc;
@@ -201,6 +222,26 @@ body{background:
 [data-theme="emerald"] .glass-orb-3, [data-theme="blue"] .glass-orb-3{background:linear-gradient(135deg,rgba(59,130,246,.12),rgba(99,102,241,.08))}
 [data-theme="emerald"] .logo-dot, [data-theme="blue"] .logo-dot{background:linear-gradient(135deg,#3b82f6,#6366f1);box-shadow:0 0 18px rgba(59,130,246,.35),0 0 28px rgba(99,102,241,.25)}
 [data-theme="emerald"] .btn-primary, [data-theme="blue"] .btn-primary{background:linear-gradient(135deg,#3b82f6,#2563eb);box-shadow:0 1px 2px rgba(0,0,0,.1),0 6px 16px rgba(59,130,246,.3)}
+/* animal-island：翡翠青暖光晕 + 硬阴影按钮 */
+[data-theme="animal"] body, body[data-theme="animal"]{background:
+  radial-gradient(1000px 520px at 12% -10%,rgba(25,200,185,.14),transparent 60%),
+  radial-gradient(1000px 520px at 88% -8%,rgba(255,119,0,.10),transparent 60%),
+  radial-gradient(800px 480px at 50% 110%,rgba(200,184,138,.12),transparent 60%),
+  var(--bg)!important;background-repeat:no-repeat;background-attachment:fixed}
+[data-theme="animal"] .glass-orb-1{background:linear-gradient(135deg,rgba(25,200,185,.20),rgba(25,200,185,.08))}
+[data-theme="animal"] .glass-orb-2{background:linear-gradient(135deg,rgba(255,119,0,.12),rgba(200,184,138,.08))}
+[data-theme="animal"] .glass-orb-3{background:linear-gradient(135deg,rgba(25,200,185,.14),rgba(12,168,155,.06))}
+[data-theme="animal"] .logo-dot{background:linear-gradient(135deg,#19c8b9,#12a89b);box-shadow:0 0 16px rgba(25,200,185,.45),0 0 26px rgba(18,168,155,.3)}
+[data-theme="animal"] .btn-primary{background:linear-gradient(135deg,#19c8b9,#12a89b);box-shadow:0 2px 0 0 #c8b88a,3px 3px 0 0 #b8a878;color:#fff9e3}
+[data-theme="animal"] .btn-primary:hover{transform:translateY(-2px);box-shadow:0 2px 0 0 #c8b88a,4px 4px 0 0 #b8a878}
+[data-theme="animal"] .btn-primary:active{transform:translateY(0) scale(.96);box-shadow:0 1px 0 0 #c8b88a,2px 2px 0 0 #b8a878}
+[data-theme="animal"] .card, [data-theme="animal"] .chart, [data-theme="animal"] .table-wrap{border:2px solid var(--line);box-shadow:5px 5px 0 0 #c8b88a}
+[data-theme="animal"] .card:hover, [data-theme="animal"] .chart:hover{border:2px solid var(--line);box-shadow:7px 7px 0 0 #c8b88a}
+[data-theme="animal"] header{border:2px solid var(--line);box-shadow:4px 4px 0 0 #c8b88a}
+[data-theme="animal"] .cand-rank{background:color-mix(in srgb,var(--accent) 16%,transparent);color:#0e867c;border:1px solid color-mix(in srgb,var(--accent) 40%,transparent)}
+[data-theme="animal"] th{color:#5b4a30}
+[data-theme="animal"] tbody tr:hover{background:rgba(25,200,185,.06)}
+[data-theme="animal"] .tab.active{background:var(--card);box-shadow:3px 3px 0 0 #c8b88a;border:1px solid var(--line)}
 [data-theme="emerald"] th, [data-theme="blue"] th{color:#1d4ed8}
 .glass-orb-1{background:linear-gradient(135deg,#ff3b3026,#3b82f626)}
 .glass-orb-2{background:linear-gradient(135deg,#3b82f62b,#22d3ee26)}
@@ -240,6 +281,7 @@ body{background:
     <h1><span class="logo-dot"></span><span>Bili Vote Tracker</span></h1>
     <div style="display:flex;align-items:center;gap:6px">
       <select id="themeSelect" onchange="setTheme(this.value)" title="主题" class="sel">
+        <option value="animal">🐻 Animal</option>
         <option value="blue">Blue</option>
         <option value="midnight">Midnight</option>
         <option value="ruby">Ruby</option>
@@ -847,7 +889,7 @@ function api(path, opts={}) {
 (function init(){
   try{
     const saved = localStorage.getItem('theme');
-    const preferred = ['blue','midnight','ruby','gold','ocean'].includes(saved) ? saved : 'blue';
+    const preferred = ['animal','blue','midnight','ruby','gold','ocean'].includes(saved) ? saved : 'blue';
     setTheme(preferred);
   }catch(e){ setTheme('blue'); }
 })();
