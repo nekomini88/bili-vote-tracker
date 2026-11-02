@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>奥特曼人气投票 · 榜单</title>
+<meta name="description" content="奥特曼人气投票实时榜单：票数、24 小时增量、采集历史。">
+<link rel="icon" href="/favicon.ico">
+<style>
+:root{
+  color-scheme:light;
+  /* flatpaper：米纸 + 墨绿 */
+  --bg:#f7f3e9; --ink:#2c3531; --muted:#4a5751; --faint:#6e6a5d;
+  --rule:#e7dcc4; --rule-strong:#d8cbb0; --accent:#46795a;
+  --chip-pos:#46795a; --chip-neg:#b45309; --chip-bg:#fbf6ea;
+  --serif:Georgia,"Songti SC","Noto Serif CJK SC","Source Han Serif SC",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+.num{font-variant-numeric:tabular-nums;text-align:right}
+.wrap{max-width:1000px;margin:0 auto;padding:40px 24px 80px}
+
+/* ---- 报头 ---- */
+.masthead{border-bottom:2px solid var(--ink);padding-bottom:18px;margin-bottom:0}
+.kicker{font-family:var(--sans);font-size:12.5px;color:var(--faint);margin:0 0 8px}
+.masthead h1{font-family:var(--serif);font-weight:600;font-size:clamp(30px,4.4vw,46px);line-height:1.1;letter-spacing:-.01em;margin:0}
+.lede{margin:12px 0 0;font-size:14.5px;color:var(--muted)}
+.lede b{color:var(--ink);font-weight:600}
+
+/* ---- 工具条 ---- */
+.tools{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 0;border-bottom:1px solid var(--rule)}
+.search{flex:1 1 220px;min-width:160px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--rule-strong);padding:3px 0;height:30px}
+.search input{flex:1;border:0;background:transparent;color:var(--ink);font-family:var(--sans);font-size:14px;padding:4px 0;outline:none}
+.search input::placeholder{color:var(--faint)}
+.search input::-webkit-input-placeholder{color:var(--faint)}
+.search svg{width:15px;height:15px;color:var(--faint);flex-shrink:0}
+.tools select,.tools button{font-family:var(--sans);font-size:13px;color:var(--ink);background:transparent;
+  border:1px solid var(--rule-strong);border-radius:2px;padding:6px 10px;cursor:pointer;line-height:1.2;height:30px}
+.tools button:hover,.tools select:hover{border-color:var(--ink)}
+.tools .stamp{font-size:12.5px;color:var(--faint);margin-left:auto;font-variant-numeric:tabular-nums}
+
+/* ---- 列头 ---- */
+.cols{display:grid;grid-template-columns:44px 44px minmax(0,1fr) 150px 88px;gap:16px;align-items:center;
+  padding:10px 0 8px;border-bottom:1px solid var(--rule);font-size:12px;color:var(--faint)}
+.cols .num{text-align:right}
+
+/* ---- 榜单 ---- */
+.rank{list-style:none;margin:0;padding:0;counter-reset:r}
+.row{display:grid;grid-template-columns:44px 44px minmax(0,1fr) 150px 88px;gap:16px;align-items:center;
+  padding:13px 0;border-bottom:1px solid var(--rule);cursor:pointer;transition:background .12s}
+.row:hover{background:var(--chip-bg)}
+.row:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.tools select:focus-visible,.tools button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.search:focus-within{border-bottom-color:var(--accent)}
+.dr-close:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion: reduce){
+  .row{transition:none}
+  .drawer{transition:none}
+}
+.rk{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--faint);line-height:1}
+.row[data-top="1"] .rk{color:var(--accent)}
+.cv{width:44px;height:56px;object-fit:cover;object-position:50% 22%;background:var(--chip-bg);display:block;border-radius:1px}
+.cv-ph{width:44px;height:56px;background:var(--chip-bg)}
+.who{min-width:0}
+.who .nm{font-size:16.5px;font-weight:600;letter-spacing:-.005em;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar{position:relative;height:2px;background:var(--rule);margin-top:8px;max-width:320px}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--accent);opacity:.75}
+.votes{font-size:16.5px;font-weight:600;letter-spacing:-.01em}
+.dchip{display:inline-block;font-size:12.5px;font-variant-numeric:tabular-nums;color:var(--muted);
+  border:1px solid var(--rule-strong);border-radius:2px;padding:1px 6px;white-space:nowrap}
+.dchip.pos{color:var(--chip-pos);border-color:currentColor}
+.row:hover .who .nm{color:var(--accent)}
+.dchip.neg{color:var(--chip-neg);border-color:currentColor}
+.dchip-na{color:var(--faint)}
+.empty{padding:60px 0;text-align:center;color:var(--faint);font-family:var(--serif);font-size:16px}
+
+footer{margin-top:28px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  font-size:12.5px;color:var(--faint);border-top:1px solid var(--rule);padding-top:14px}
+
+/* ---- 抽屉（与 B 版共用类名） ---- */
+.drawer{position:fixed;top:0;right:0;width:min(430px,100vw);height:100%;background:var(--bg);
+  border-left:1px solid var(--rule-strong);transform:translateX(102%);transition:transform .26s cubic-bezier(.2,.8,.3,1);
+  z-index:50;overflow-y:auto;box-shadow:-24px 0 40px rgba(0,0,0,.07)}
+.drawer.open{transform:none}
+body.drawer-open::after{content:"";position:fixed;inset:0;background:rgba(10,10,10,.28);z-index:40}
+.dr-head{display:flex;gap:14px;align-items:flex-start;padding:22px 22px 16px;border-bottom:1px solid var(--rule)}
+.dr-cover{width:64px;height:82px;object-fit:cover;object-position:50% 20%;background:var(--chip-bg)}
+.dr-title{min-width:0;flex:1}
+.dr-rank{font-size:11.5px;letter-spacing:.1em;color:var(--faint)}
+.dr-title h3{margin:2px 0 4px;font-family:var(--serif);font-size:21px;font-weight:600;letter-spacing:-.01em}
+.dr-title p{margin:0;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.dr-close{background:transparent;border:0;color:var(--muted);font-size:22px;line-height:1;cursor:pointer;padding:2px 4px}
+.dr-close:hover{color:var(--ink)}
+.dr-body{padding:18px 22px 40px}
+.dr-section{margin-bottom:22px}
+.dr-label{font-size:12px;color:var(--faint);margin-bottom:10px}
+.dr-chart{border:1px solid var(--rule);padding:8px}
+.spark{display:block;width:100%;height:auto;color:var(--accent);overflow:visible}
+.spark-line{fill:none;stroke:currentColor;stroke-width:1.6;vector-effect:non-scaling-stroke}
+.spark-area{fill:currentColor;opacity:.10;stroke:none}
+.dr-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.dr-cell:last-child:nth-child(odd){grid-column:1/-1}
+.dr-cell{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--rule);padding:7px 0;font-size:13px}
+.dr-cell span{color:var(--muted)}
+.dr-table{width:100%;border-collapse:collapse;font-size:12.5px}
+.dr-table th{text-align:left;font-weight:500;color:var(--faint);border-bottom:1px solid var(--rule);padding:6px 0;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase}
+.dr-table td{border-bottom:1px solid var(--rule);padding:7px 0;font-variant-numeric:tabular-nums}
+.dr-empty{color:var(--faint);text-align:center;padding:16px 0}
+.dr-range{display:flex;flex-direction:column;gap:2px;margin:9px 0 0;font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums;line-height:1.45}
+.dr-caption{caption-side:top;text-align:left;font-size:11.5px;color:var(--faint);padding-bottom:6px}
+
+@media (max-width:720px){
+  .wrap{padding:26px 16px 60px}
+  .cols{display:none}
+  .row{grid-template-columns:30px 40px minmax(0,1fr) auto;gap:10px;padding:11px 0}
+  .rk{font-size:16px}
+  .cv,.cv-ph{width:40px;height:50px}
+  .who .nm{font-size:15px}
+  .votes{font-size:15px}
+  .row .delta-cell{grid-column:4}
+  .bar{max-width:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="masthead">
+    <p class="kicker">Bilibili 投票 · 实时采集</p>
+    <h1>奥特曼人气投票</h1>
+    <p class="lede" id="lede">正在读取…</p>
+  </header>
+
+  <div class="tools">
+    <label class="search" role="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>
+      <input id="q" type="search" placeholder="搜索候选人" autocomplete="off" aria-label="按名字搜索候选人">
+    </label>
+    <select id="sort" aria-label="排序">
+      <option value="votes">按票数</option>
+      <option value="d24">按 24 小时增量</option>
+      <option value="name">按名字</option>
+    </select>
+    <span class="stamp" id="stamp">更新于 --:--</span>
+  </div>
+
+  <div class="cols" aria-hidden="true">
+    <span>№</span><span></span><span>候选人</span><span class="num">票数</span><span class="num">24 小时增量</span>
+  </div>
+
+  <ol class="rank" id="list"></ol>
+  <div class="empty" id="empty" hidden>没有匹配的候选人</div>
+
+  <footer>
+    <span>每 30 秒抓一次 b23.tv 投票页</span>
+    <span id="footstats"></span>
+  </footer>
+</div>
+
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="候选人详情" tabindex="-1"></aside>
+
+<script src="/assets/logic.js?v=20261101a"></script>
+<script src="/assets/v2-data.js?v=20261102a"></script>
+<script>
+(async function () {
+  const $ = s => document.querySelector(s);
+  let state = { rows: [], diffs: {}, sort: 'votes', q: '' };
+
+  function paint(){
+    const list = $('#list');
+    let rows = state.rows.slice();
+    if (state.q) rows = rows.filter(r => r.title.toLowerCase().includes(state.q.toLowerCase()));
+    if (state.sort === 'd24') rows.sort((a,b) => (BVT.delta(state.diffs[b.title],'24h')||0) - (BVT.delta(state.diffs[a.title],'24h')||0) || a.rank - b.rank);
+    else if (state.sort === 'name') rows.sort((a,b) => a.title.localeCompare(b.title,'zh'));
+    else rows.sort((a,b) => a.rank - b.rank);
+
+    list.innerHTML = rows.map(r => {
+      const d24 = BVT.delta(state.diffs[r.title], '24h');
+      const aria = '第 ' + r.rank + ' 名 ' + r.title + '，' + BVT.fmt(r.votes) + ' 票'
+        + (d24 === null ? '' : '，24 小时' + (d24 > 0 ? '增加 ' + BVT.fmt(d24) : d24 < 0 ? '减少 ' + BVT.fmt(Math.abs(d24)) : '无变化'))
+        + '，查看详情';
+      return '<li class="row" tabindex="0" role="button" aria-haspopup="dialog" aria-label="' + aria.replace(/"/g,'&quot;') + '"'
+        + ' data-title="' + r.title.replace(/"/g,'&quot;') + '"' + (r.rank === 1 ? ' data-top="1"' : '') + '>'
+        + '<span class="rk">' + r.rank + '</span>'
+        + (r.hero ? '<img class="cv" src="' + r.hero + '" alt="" loading="lazy">' : '<span class="cv-ph"></span>')
+        + '<span class="who"><span class="nm">' + r.title + '</span><span class="bar"><i style="width:' + Math.max(1, Math.round(r.share*100)) + '%"></i></span></span>'
+        + '<span class="votes num">' + BVT.fmt(r.votes) + '</span>'
+        + '<span class="delta-cell num">' + BVT.deltaChip(d24) + '</span>'
+        + '</li>';
+    }).join('');
+    $('#empty').hidden = rows.length > 0;
+    list.querySelectorAll('.row').forEach(li => {
+      const open = () => {
+        const cand = state.rows.find(x => x.title === li.dataset.title);
+        if (cand) BVT.openDrawer(cand, state.diffs[cand.title]);
+      };
+      li.addEventListener('click', open);
+      li.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+    });
+  }
+
+  async function refresh(){
+    const { rows, stats } = await BVT.load();
+    state.rows = rows;
+    state.diffs = await BVT.diffs(rows.map(r => r.title));
+    const totalVotes = rows.reduce((s, r) => s + r.votes, 0);
+    $('#lede').innerHTML = '<b>' + rows.length + '</b> 位候选，合计 <b>' + BVT.fmt(totalVotes) + '</b> 票。最近一次采集是 '
+      + BVT.dateFmt(stats.latest_capture) + '，每 30 秒更新。';
+    $('#footstats').textContent = '共 ' + BVT.fmt(stats.count) + ' 条采集快照，最早一条 ' + BVT.dateFmt(stats.first_capture);
+    $('#stamp').textContent = '更新于 ' + new Date().toLocaleTimeString('zh-CN',{hour12:false,hour:'2-digit',minute:'2-digit'});
+    paint();
+  }
+
+  $('#sort').addEventListener('change', e => { state.sort = e.target.value; paint(); });
+  $('#q').addEventListener('input', e => { state.q = e.target.value.trim(); paint(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') BVT.closeDrawer(); });
+
+  await refresh();
+  setInterval(refresh, 30000);
+})();
+</script>
+</body>
+</html>
