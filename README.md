@@ -142,3 +142,30 @@ gh release create v1.1.2 --title "v1.1.2" --notes "<变更说明>"
 ## 📄 License
 
 [MIT](LICENSE)
+
+## 常见故障
+
+**1. 页面显示旧数据 / 前端报错找不到资源**
+
+前端和静态资源都带 cache-busting 版本参数（`?v=`）；HTML 走 `no-cache, no-store`，js/css/png 是 `no-cache`（每次回源校验）。
+改前端后仍要换版本参数，否则 CF 边缘那一层还可能喂旧 JS；前端文件是 `COPY` 进镜像的，
+所以发布顺序是「改文件 → 换 `?v=` → `docker compose up -d --build`」。
+
+**2. 活动已结束，还在每分钟轮询**
+
+`docker-compose.yml` 里 `ENABLE_POLLING=false` 即可停止采集，页面与 API 保留（`/healthz` 会显示当前开关）。
+改完 `docker compose up -d` 生效；想让采集恢复就删掉/改成 `true`。
+
+**3. 头像与名字错位**
+
+头像按 `item_id` 稳定编号对齐，不按列表顺序。中途换了排序/过滤逻辑就可能错位，回到 `item_id` 映射是唯一正解。
+
+**4. 发版后 `/healthz` 里的版本还是旧的**
+
+`VERSION` 文件被打进镜像，只改文件不重建镜像不生效：`docker compose up -d --build`。
+另外 tag 与 `VERSION` 要一起改（当前 1.1.2 与 tag 一致）。
+
+**5. 国旗不显示**
+
+geo 查询失败时会缺国旗，后端正则记录了失败日志（不静默吞错）。先看容器日志里有没有 geo 相关报错，
+再判断是上游接口问题还是本地网络。
