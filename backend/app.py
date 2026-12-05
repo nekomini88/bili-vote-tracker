@@ -218,10 +218,23 @@ def config(username: str = Depends(admin_auth)):
     return _config_payload()
 
 def _apply_config(payload):
-    """应用配置更新并持久化到 meta，返回 (target_url, poll_interval)。"""
+    """应用配置更新并持久化到 meta。
+
+    只接受「真的有值」的字段：空串 / None / 非法间隔一律拒绝，
+    避免前端一次误提交把 target_url 清空、采集从此停摆（2026-12-05 审计发现）。
+    """
     global TARGET_URL, POLL_INTERVAL
-    TARGET_URL = payload.get("target_url", TARGET_URL)
-    POLL_INTERVAL = int(payload.get("poll_interval", POLL_INTERVAL))
+    url = (payload.get("target_url") or "").strip()
+    if not url.startswith(("http://", "https://")):
+        raise HTTPException(status_code=400, detail="投票页地址必须是以 http(s):// 开头的完整链接")
+    try:
+        interval = int(payload.get("poll_interval"))
+    except (TypeError, ValueError):
+        raise HTTPException(status_code=400, detail="采集间隔必须是整数分钟")
+    if not 1 <= interval <= 1440:
+        raise HTTPException(status_code=400, detail="采集间隔需在 1–1440 分钟之间")
+    TARGET_URL = url
+    POLL_INTERVAL = interval
     set_meta("target_url", TARGET_URL)
     set_meta("poll_interval", POLL_INTERVAL)
 

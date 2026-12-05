@@ -162,6 +162,8 @@ tbody tr:hover .share i{opacity:.8}
 /* ---------- 页脚 ---------- */
 footer{margin-top:22px;padding-top:14px;border-top:1px solid var(--border);
   display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--faint)}
+footer .foot-copy{font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (max-width:640px){footer .foot-copy{order:3;width:100%}}
 
 /* ---------- 响应式：塌成单栏，顺序仍是 KPI → 图表 → 排行 ---------- */
 @media (max-width:1080px){
@@ -176,6 +178,39 @@ footer{margin-top:22px;padding-top:14px;border-top:1px solid var(--border);
   #chartCanvas{height:240px}
   .visitor-wrap{left:8px;bottom:8px}
 }
+  .load-issues{display:flex;align-items:center;gap:12px;margin:0 0 12px;padding:8px 12px;border-radius:10px;
+    background:#FFF4E5;color:#8A4B00;font-size:13px;border:1px solid #FFD9A8}
+  .load-issues button{all:unset;cursor:pointer;font-weight:600;color:#8A4B00;text-decoration:underline}
+  #lastRefresh.stale{color:#B3261E;font-weight:600}
+</style>
+<style id="author-badge-style">
+/* 作者署名件：所有自建站统一，改这一处全站生效（样式随页面注入，不动各站自己的 CSS）。
+   结构：圆形头像 + 名字 + 「作者 · Author」小标；窄屏先收文字，再收头像。 */
+.author-badge{
+  display:inline-flex;align-items:center;gap:9px;flex:none;
+  text-decoration:none;color:inherit;
+  transition:transform .18s ease;
+}
+.author-badge__avatar{
+  display:inline-flex;flex:none;width:38px;height:38px;
+  border-radius:50%;overflow:hidden;
+  border:1px solid rgba(128,128,128,.38);
+  box-shadow:0 1px 3px rgba(0,0,0,.14);
+  transition:box-shadow .18s ease,border-color .18s ease;
+}
+.author-badge__avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.author-badge__text{display:flex;flex-direction:column;gap:1px;line-height:1.15;min-width:0}
+.author-badge__text b{font-size:13px;font-weight:600;letter-spacing:.02em}
+.author-badge .author-badge__text span{
+  font-family:inherit;font-size:11px;font-weight:400;letter-spacing:.06em;
+  text-transform:none;opacity:.8;
+}
+.author-badge:hover{transform:translateY(-1px)}
+.author-badge:hover .author-badge__avatar{box-shadow:0 4px 10px rgba(0,0,0,.18);border-color:rgba(128,128,128,.62)}
+.author-badge:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.brand > .author-badge{margin-right:3px}   /* 品牌行里常紧跟一个站点图标，留口气 */
+@media (max-width:640px){.author-badge__text{display:none}}
+@media (max-width:520px){.author-badge__avatar{width:32px;height:32px}}
 </style>
 </head>
 <body>
@@ -183,6 +218,7 @@ footer{margin-top:22px;padding-top:14px;border-top:1px solid var(--border);
 <div class="shell">
   <header class="topbar">
     <div class="brand">
+      <a class="author-badge" href="https://nekomini520.com/" target="_blank" rel="noopener" title="作者 Nekomini" aria-label="作者 Nekomini"><span class="author-badge__avatar"><img src="/assets/author-badge.jpg" srcset="/assets/author-badge.jpg 160w, /assets/author-badge@2x.jpg 320w" sizes="38px" width="38" height="38" alt="作者 Nekomini" decoding="async"></span><span class="author-badge__text"><b>Nekomini</b><span>作者 · Author</span></span></a>
       <span class="brand-mark" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V9M10 20V4M16 20v-7M22 20H2"/></svg></span>
       <div>
         <h1>Bili Vote Tracker</h1>
@@ -290,16 +326,17 @@ footer{margin-top:22px;padding-top:14px;border-top:1px solid var(--border);
         <dl class="kv">
           <div><dt>最近采集</dt><dd id="s_latest2">-</dd></div>
           <div><dt>采集条目</dt><dd id="s_count2">-</dd></div>
-          <div><dt>自动刷新</dt><dd>30 秒</dd></div>
+          <div><dt>页面自动刷新</dt><dd>30 秒</dd></div>
           <div><dt>数据来源</dt><dd>b23.tv 投票页</dd></div>
         </dl>
-        <p class="side-note">每 30 秒抓取一次投票页快照，增量按时间窗口计算。点右上「刷新」可立即重取。</p>
+        <p class="side-note">按设定间隔抓取投票页快照，增量按时间窗口计算。点右上「刷新」可立即重取。</p>
       </section>
     </aside>
   </div>
 
   <footer>
-    <span>Bili Vote Tracker · 数据每 30 秒自动采集</span>
+    <span>Bili Vote Tracker · 数据按设定间隔自动采集</span>
+    <span class="foot-copy">© 2026 Nekomini</span>
     <span>Powered by NekoMarks</span>
   </footer>
 </div>
@@ -573,10 +610,16 @@ function detectBrowser(){
 }
 async function load() {
   try {
-    const [latest, stats] = await Promise.all([
+    // 两个接口分别降级：任一失败只让对应区块显示失败态，不整块空白
+    const [latestR, statsR] = await Promise.allSettled([
       api('/api/latest'),
       api('/api/stats')
-    ]).catch(e => ({latest: [], stats: {}}));
+    ]);
+    const failed = [];
+    if (latestR.status !== 'fulfilled') failed.push('榜单');
+    if (statsR.status !== 'fulfilled') failed.push('统计');
+    const latest = latestR.status === 'fulfilled' ? latestR.value : [];
+    const stats = statsR.status === 'fulfilled' ? statsR.value : {};
 
     latestCache = Array.isArray(latest) ? latest : [];
 
@@ -591,11 +634,11 @@ async function load() {
         <td><span class="cand-rank">${idx+1}</span></td>
         <td><span class="cand-name">${heroSrc(x.title)?`<img class="cand-ava" src="${heroSrc(x.title)}" alt="" loading="lazy">`:''}${x.title||''}</span></td>
         <td class="num"><span class="vote-val">${fmt(x.votes)}</span><span class="share" aria-hidden="true"><i style="width:${Math.max(1,Math.round((Number(x.votes)||0)/maxVotes*100))}%"></i></span></td>
+        <td class="num" id="d24h_${idx}">-</td>
         <td class="muted col-extra" id="d1m_${idx}">-</td>
         <td class="muted col-extra" id="d5m_${idx}">-</td>
         <td class="muted col-extra" id="d30m_${idx}">-</td>
         <td class="muted col-extra" id="d6h_${idx}">-</td>
-        <td class="num" id="d24h_${idx}">-</td>
         <td class="muted col-extra">${dateFmt(x.captured_at)}</td>
       </tr>`).join('');
       // 并行拉取所有候选人的 diff，避免串行等待拖慢刷新
@@ -625,7 +668,8 @@ async function load() {
     set2('s_latest2', statsCache.latest_capture ? dateFmt(statsCache.latest_capture) : '-');
     set2('s_count2', fmt(statsCache.count));
     set2('listCount', (latestCache.length || 0) + ' 位候选人');
-    stampRefresh();
+    stampRefresh(statsCache.latest_capture);
+    showLoadIssues(failed);
 
     const candSelect = document.getElementById('chartCandidate');
     if(candSelect){
@@ -798,15 +842,38 @@ async function adminSave(){
   try{
     const user = document.getElementById('adUser').value;
     const pass = document.getElementById('adPass').value;
-    const payload = {
-      target_url: document.getElementById('cfgUrl').value.trim(),
-      poll_interval: Number(document.getElementById('cfgCustom').value || 1)
-    };
-    const r = await fetch('/api/config', {method:'POST', headers:{'Content-Type':'application/json','Authorization':'Basic '+btoa(user+':'+pass)}, body: JSON.stringify(payload)});
-    const j = await r.json();
-    document.getElementById('adStatus').textContent = j.ok ? '已保存，配置立即生效' : '保存失败，检查账号密码';
+    const auth = 'Basic ' + btoa(user + ':' + pass);
+    const settings = document.getElementById('adSettings');
+    const statusEl = document.getElementById('adStatus');
+
+    // 第一步只认证并「读取」配置，绝不写入：旧版在这里直接 POST，
+    // 表单还是空的，空串把 TARGET_URL 覆盖掉，采集从此停摆。
+    if(settings.classList.contains('hidden')){
+      const r = await fetch('/api/config', {headers:{'Authorization': auth}});
+      if(!r.ok){ statusEl.textContent = '登录失败，检查账号密码'; return; }
+      const cfg = await r.json();
+      document.getElementById('cfgUrl').value = cfg.target_url || '';
+      const mins = Number(cfg.poll_interval) || 1;
+      document.getElementById('cfgCustom').value = mins;
+      const preset = document.getElementById('cfgPreset');
+      if([...preset.options].some(o => o.value === String(mins))) preset.value = String(mins);
+      else preset.value = 'custom';
+      settings.classList.remove('hidden');
+      document.getElementById('adSave').textContent = '保存配置';
+      statusEl.textContent = '已登录，修改后点「保存配置」';
+      return;
+    }
+
+    const url = document.getElementById('cfgUrl').value.trim();
+    if(!url){ statusEl.textContent = '投票页地址不能为空'; return; }
+    const interval = Number(document.getElementById('cfgCustom').value || 0);
+    if(!isFinite(interval) || interval < 1 || interval > 1440){
+      statusEl.textContent = '采集间隔需在 1–1440 分钟之间'; return;
+    }
+    const r = await fetch('/api/config', {method:'POST', headers:{'Content-Type':'application/json','Authorization': auth}, body: JSON.stringify({target_url: url, poll_interval: interval})});
+    const j = await r.json().catch(() => ({}));
+    statusEl.textContent = j.ok ? '已保存，配置立即生效' : ('保存失败：' + (j.detail || '检查账号密码'));
     if(j.ok){
-      document.getElementById('adSettings').classList.remove('hidden');
       setTimeout(load, 600);
       setTimeout(() => drawChart(), 800);
     }
@@ -886,12 +953,44 @@ function renderMovers(list){
   }).join('');
 }
 
-/* ===== 新增：刷新时间戳 ===== */
-function stampRefresh(){
+/* ===== 数据时间戳：显示「数据截至」，而不是本地此刻 ===== */
+function stampRefresh(capturedAt){
   const el = document.getElementById('lastRefresh');
   if(!el) return;
-  const t = new Date().toLocaleTimeString('zh-CN', {hour12:false, hour:'2-digit', minute:'2-digit'});
-  el.textContent = '更新于 ' + t;
+  if(!capturedAt){ el.textContent = '还没有采集到数据'; el.classList.add('stale'); return; }
+  const t = Date.parse(capturedAt);
+  if(!isFinite(t)){ el.textContent = '数据时间未知'; el.classList.add('stale'); return; }
+  const mins = Math.floor((Date.now() - t) / 60000);
+  const abs = new Date(t).toLocaleString('zh-CN', {hour12:false, month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit'});
+  if(mins > 120){
+    const hours = Math.floor(mins / 60);
+    el.textContent = `⚠ 采集已停止 · 数据截至 ${abs}（${hours >= 24 ? Math.floor(hours/24) + ' 天' : hours + ' 小时'}前）`;
+    el.classList.add('stale');
+  } else {
+    el.textContent = `数据截至 ${abs}（${mins <= 0 ? '刚刚' : mins + ' 分钟前'}）`;
+    el.classList.remove('stale');
+  }
+}
+
+/* ===== 部分数据加载失败：只提示失败的那一块 ===== */
+function showLoadIssues(failed){
+  let box = document.getElementById('loadIssues');
+  if(!failed || !failed.length){ if(box) box.remove(); return; }
+  if(!box){
+    box = document.createElement('div');
+    box.id = 'loadIssues';
+    box.className = 'load-issues';
+    const anchor = document.getElementById('rows');
+    if(anchor && anchor.closest('table')) anchor.closest('table').parentNode.insertBefore(box, anchor.closest('table'));
+    else document.body.insertBefore(box, document.body.firstChild);
+  }
+  box.innerHTML = '';
+  const span = document.createElement('span');
+  span.textContent = `${failed.join(' / ')}加载失败，显示的是上一次结果`;
+  const btn = document.createElement('button');
+  btn.type = 'button'; btn.textContent = '重试';
+  btn.onclick = () => load();
+  box.appendChild(span); box.appendChild(btn);
 }
 
 /* 时间范围输入：勾了「按时间段」才展开 */
